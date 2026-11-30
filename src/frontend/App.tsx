@@ -10,7 +10,15 @@ import { useExplorer } from "./hooks/useExplorer";
 
 function App() {
   const explorer = useExplorer();
-  const { focusArea, mode, equipment, explorerAge, explorerHeight, explorerWeight } = explorer;
+  const {
+    focusArea,
+    mode,
+    equipment,
+    explorerName,
+    explorerAge,
+    explorerHeight,
+    explorerWeight,
+  } = explorer;
   const [showLogin, setShowLogin] = useState(false);
   const [showSignup, setShowSignup] = useState(false);
   const [showGlossary, setShowGlossary] = useState(false);
@@ -102,7 +110,7 @@ function App() {
       <SignupModal
         open={showSignup}
         initialAnswers={{
-          name: "",
+          name: explorerName,
           email: "",
           password: "",
           avatarUrl: "",
@@ -114,7 +122,12 @@ function App() {
           height: explorerHeight,
           weight: explorerWeight,
           somatotype: "",
-          goal: mode === "Muscle & Strength" ? "Build Muscle & Strength" : mode === "Fat Loss & Cardio" ? "Lose Fat & Get Lean" : "Body Recomposition",
+          goal:
+            mode === "Muscle Building" || mode === "Strength Building"
+              ? "Build Muscle & Strength"
+              : mode === "Fat Loss"
+                ? "Lose Fat & Get Lean"
+                : "Body Recomposition",
           experience: "",
           activity: "",
           targetWeight: "",

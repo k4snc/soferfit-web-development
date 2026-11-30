@@ -2795,3 +2795,285 @@ input[aria-invalid="true"] { border-color: var(--peach); background: color-mix(i
   .profile-header-actions { grid-column: 1; flex-wrap: wrap; }
   .profile-header-actions > strong, .profile-header-actions > button { width: 100%; justify-content: center; text-align: center; }
 }
+
+/* Suppress SVG focus boxes & mobile tap highlights on interactive muscle map */
+.body-map-chart svg,
+.body-map-chart g,
+.body-map-chart path {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent horizontal overflow across mobile viewports */
+html,
+body,
+#root,
+.landing-page {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Side-by-side Focus Area & Selected Muscles boxes */
+.routine-controls .focus-area-pair-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.routine-controls .focus-area-grid-box {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 12px !important;
+  border-radius: 20px !important;
+  min-height: 124px;
+}
+
+.routine-controls .focus-area-grid-box button {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+  padding: 7px 8px;
+}
+
+.routine-controls .focus-area-grid-box .focus-reset-btn {
+  width: auto;
+  min-width: 78px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 5px 14px;
+  color: #3d3f37;
+  background: transparent;
+  border: 1px solid #c5c8bc;
+  border-radius: 999px;
+}
+
+.routine-controls .focus-area-grid-box .focus-reset-btn:hover:not(:disabled) {
+  background: rgba(40, 41, 36, 0.06);
+  border-color: #8f9384;
+}
+
+.routine-controls .focus-area-grid-box .focus-reset-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.routine-controls .selected-muscles-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  border: 1px solid #d9dbd0;
+  background: #ffffff;
+  height: 124px;
+  overflow-y: auto;
+}
+
+.routine-controls .selected-muscles-box--empty {
+  align-content: center;
+  justify-content: center;
+}
+
+.routine-controls .selected-muscles-empty {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #4f5249;
+  opacity: 0.55;
+  line-height: 1.4;
+  padding: 0 8px;
+}
+
+/* Model + Orientation side-by-side row */
+.routine-controls .model-orientation-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: end;
+}
+
+.routine-controls .model-orientation-row .filter-pills {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.routine-controls .model-orientation-row .filter-pills button {
+  flex: 1 1 0;
+  text-align: center;
+  justify-content: center;
+}
+
+/* Name + Age + Height + Weight single 4-pill row */
+.routine-controls .metric-inputs-four {
+  display: grid !important;
+  grid-template-columns: 1.3fr 0.85fr 0.95fr 0.95fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.routine-controls .metric-inputs-four > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5b5e54;
+}
+
+.routine-controls .metric-inputs-four input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid #d9dbd0;
+  background: #ffffff;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  color: #1c1d18;
+}
+
+/* Clean transparent info icon trigger without breaking popover buttons */
+.label-with-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label-with-info .info-tip > button:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #3d3f37;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Centered opaque Training Type confirmation modal */
+.training-type-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(24, 26, 20, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.training-type-modal {
+  max-width: 440px;
+  width: 100%;
+  padding: 28px 30px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e4da;
+  box-shadow: 0 24px 56px rgba(24, 26, 20, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.training-type-modal small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6e7068;
+}
+
+.training-type-modal h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #1c1d18;
+}
+
+.training-type-modal p {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: #4a4c45;
+}
+
+.training-type-specs {
+  width: 100%;
+  list-style: none;
+  margin: 6px 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #f6f7f2;
+  border: 1px solid #e4e6dc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #2b2d26;
+}
+
+.training-type-modal-actions {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.training-type-modal-actions button {
+  min-width: 180px;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .explorer-grid,
+  .map-panel,
+  .exercise-panel,
+  .routine-state,
+  .routine-state-scroll,
+  .routine-controls,
+  .filter-group,
+  .filter-pills,
+  .selected-muscles-box {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .routine-controls .focus-area-pair-row,
+  .routine-controls .model-orientation-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .routine-controls .metric-inputs-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .routine-controls .metric-inputs-four {
+    grid-template-columns: 1fr;
+  }
+
+  .explorer .filter-pills {
+    flex-wrap: wrap;
+    border-radius: 20px;
+    width: 100%;
+  }
+
+  .explorer .filter-pills button {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+  }
+}

@@ -136,37 +136,22 @@ export function BodyMap({
               <g
                 key={`${part.slug}-${index}`}
                 data-muscle={part.slug}
+                data-label={label}
+                data-active={isPressed}
                 onClick={() => handlePartClick(part.slug)}
                 onMouseEnter={() => isInteractive && setHoveredSlug(part.slug)}
                 onMouseLeave={() => isInteractive && setHoveredSlug(null)}
                 style={{ cursor: isInteractive ? "pointer" : "default" }}
               >
-                {paths.map((d, pathIndex) => {
-                  const isPrimaryButton = isInteractive && pathIndex === 0;
-                  return (
-                    <path
-                      key={pathIndex}
-                      d={d}
-                      fill={getFill(part)}
-                      stroke="#6e7068"
-                      strokeWidth="1.2"
-                      role={isPrimaryButton ? "button" : undefined}
-                      tabIndex={isPrimaryButton ? 0 : undefined}
-                      aria-label={isPrimaryButton && label ? label : undefined}
-                      aria-pressed={isPrimaryButton ? isPressed : undefined}
-                      onKeyDown={
-                        isPrimaryButton
-                          ? (e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                handlePartClick(part.slug);
-                              }
-                            }
-                          : undefined
-                      }
-                    />
-                  );
-                })}
+                {paths.map((d, pathIndex) => (
+                  <path
+                    key={pathIndex}
+                    d={d}
+                    fill={getFill(part)}
+                    stroke="#6e7068"
+                    strokeWidth="1.2"
+                  />
+                ))}
               </g>
             );
           })}

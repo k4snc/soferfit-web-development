@@ -19,6 +19,9 @@ export interface BodyPart {
 }
 
 export const SOFERFIT_TO_SVG_SLUG: Record<Muscle, SvgSlug> = {
+  "Neck": "neck",
+  "Adductors": "adductors",
+  "Tibialis": "tibialis",
   "Chest": "chest",
   "Upper Chest": "chest",
   "Shoulders": "deltoids",
@@ -45,6 +48,7 @@ export const SOFERFIT_TO_SVG_SLUG: Record<Muscle, SvgSlug> = {
 };
 
 export const SVG_SLUG_TO_PRIMARY_MUSCLE: Partial<Record<SvgSlug, Muscle>> = {
+  neck: "Neck",
   chest: "Chest",
   deltoids: "Shoulders",
   biceps: "Biceps",
@@ -56,12 +60,11 @@ export const SVG_SLUG_TO_PRIMARY_MUSCLE: Partial<Record<SvgSlug, Muscle>> = {
   obliques: "Obliques",
   trapezius: "Upper Trapezius",
   quadriceps: "Quads",
+  adductors: "Adductors",
   hamstring: "Hamstring",
+  tibialis: "Tibialis",
   calves: "Calves",
   gluteal: "Gluteal",
-  adductors: "Hamstring",
-  tibialis: "Calves",
-  neck: "Upper Trapezius",
 };
 
 export const SVG_SLUG_LABELS: Partial<Record<SvgSlug, string>> = {
@@ -81,5 +84,5 @@ export const SVG_SLUG_LABELS: Partial<Record<SvgSlug, string>> = {
   gluteal: "Glutes",
   adductors: "Adductors",
   tibialis: "Tibialis",
-  neck: "Neck & Traps",
+  neck: "Neck",
 };

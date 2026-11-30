@@ -144,6 +144,24 @@ export const exercises: Record<Muscle, { bodyweight: string; gym: string; level:
     { bodyweight: "Single-leg bridge", gym: "Lying leg curl", level: "Beginner", reps: "3 × 12" },
     { bodyweight: "Single-leg hip hinge", gym: "Dumbbell Romanian deadlift", level: "Intermediate", reps: "3 × 10" },
   ],
+  Neck: [
+    { bodyweight: "Isometric neck flexion hold", gym: "Plate-resisted neck flexion", level: "Beginner", reps: "3 × 20s" },
+    { bodyweight: "Prone neck extension", gym: "Harness neck extension", level: "Beginner", reps: "3 × 12" },
+    { bodyweight: "Lateral isometric neck press", gym: "Cable lateral neck flexion", level: "Beginner", reps: "3 × 20s" },
+    { bodyweight: "Chin tuck hold", gym: "Seated isometric neck hold", level: "Beginner", reps: "3 × 25s" },
+  ],
+  Adductors: [
+    { bodyweight: "Sumo squat", gym: "Hip adduction machine", level: "Beginner", reps: "3 × 12" },
+    { bodyweight: "Side lunge", gym: "Cable hip adduction", level: "Beginner", reps: "3 × 10" },
+    { bodyweight: "Copenhagen plank hold", gym: "Dumbbell sumo squat", level: "Intermediate", reps: "3 × 25s" },
+    { bodyweight: "Side-lying inner-thigh lift", gym: "Sumo deadlift", level: "Beginner", reps: "3 × 15" },
+  ],
+  Tibialis: [
+    { bodyweight: "Wall tibialis raise", gym: "Tibialis bar raise", level: "Beginner", reps: "3 × 15" },
+    { bodyweight: "Heel walk", gym: "Seated dumbbell toe raise", level: "Beginner", reps: "3 × 30s" },
+    { bodyweight: "Seated toe raise", gym: "Cable dorsiflexion", level: "Beginner", reps: "3 × 15" },
+    { bodyweight: "Single-leg tibialis raise", gym: "Kettlebell toe raise", level: "Intermediate", reps: "3 × 12" },
+  ],
 };
 
 export const fullBodyExercises: Record<Equipment, { name: string; tag: string }[]> = {
