@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.utils.deprecation import MiddlewareMixin
 
 class SecurityHeadersMiddleware(MiddlewareMixin):
@@ -5,6 +6,7 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
     The middleware is inserted after SecurityMiddleware.
     """
     def process_response(self, request, response):
+        connect_sources = " ".join(["'self'", *settings.CORS_ALLOWED_ORIGINS])
         # Content Security Policy – restrict sources to self and trusted CDNs
         csp = (
             "default-src 'self'; "
@@ -12,7 +14,7 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:; "
             "font-src 'self' data:; "
-            "connect-src 'self' https://api.example.com; "
+            f"connect-src {connect_sources}; "
         )
         response["Content-Security-Policy"] = csp
         # Already set HSTS in settings, but ensure header is present

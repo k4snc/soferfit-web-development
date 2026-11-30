@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework.test import APITestCase
-from workouts.models import SavedWorkoutPlan, WorkoutSession
+from workouts.models import PhysicalProgress, SavedWorkoutPlan, WorkoutSession
 
 
 User = get_user_model()
@@ -134,3 +134,42 @@ class RecommendedProgramTests(APITestCase):
             response.data["error"],
             "Please complete your fitness assessment first.",
         )
+
+
+class PhysicalProgressValidationTests(APITestCase):
+    def setUp(self):
+        self.alice = User.objects.create_user(
+            username="progress-alice",
+            password="test-pass-123",
+        )
+        self.bob = User.objects.create_user(
+            username="progress-bob",
+            password="test-pass-123",
+        )
+
+    def test_rejects_out_of_range_weight_and_body_fat(self):
+        self.client.force_authenticate(user=self.alice)
+        response = self.client.post(
+            "/api/workouts/progress/",
+            {"weight": 10, "body_fat_percentage": 90},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("weight", response.data)
+        self.assertIn("body_fat_percentage", response.data)
+
+    def test_valid_progress_is_saved_and_scoped_to_owner(self):
+        self.client.force_authenticate(user=self.alice)
+        create_response = self.client.post(
+            "/api/workouts/progress/",
+            {"weight": 68.5, "body_fat_percentage": 21.0, "notes": "Week 1"},
+            format="json",
+        )
+        self.assertEqual(create_response.status_code, 201)
+
+        self.client.force_authenticate(user=self.bob)
+        list_response = self.client.get("/api/workouts/progress/")
+        self.assertEqual(list_response.status_code, 200)
+        self.assertEqual(len(list_response.data), 0)
+        self.assertEqual(PhysicalProgress.objects.filter(user=self.alice).count(), 1)

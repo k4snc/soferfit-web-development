@@ -79,7 +79,7 @@ The anatomical regions are keyboard-operable controls. The map supports Tab focu
 
 The Man/Woman model choice adds a subtle decorative hair detail only; it does not change the anatomical data. The explorer has hover and selected-region styling, but no heatmap, intensity tracking, or backend persistence for its muscle-map selections. Dashboard workout plans are a separate feature described above. Exercise suggestions and split definitions are frontend data, not an AI-generated or trainer-validated program.
 
-The library's license and attribution are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/BODY-MUSCLES-APACHE-2.0.txt](licenses/BODY-MUSCLES-APACHE-2.0.txt).
+The library's license and attribution are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/REACT-NATIVE-BODY-HIGHLIGHTER-MIT.txt](licenses/REACT-NATIVE-BODY-HIGHLIGHTER-MIT.txt).
 
 ## Checks and tests
 

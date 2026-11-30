@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import IntegrityError, connection, transaction
 from django.db.utils import OperationalError
+from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient, APITestCase
 from rest_framework_simplejwt.token_blacklist.models import (
@@ -207,3 +208,69 @@ class HealthCheckTests(APITestCase):
 
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.data, {"status": "unavailable"})
+
+
+class OnboardingValidationAndHardeningTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="hardening-member",
+            email="hardening@example.test",
+            password="Secure-test-password-2026!",
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_onboarding_rejects_out_of_range_biometrics_and_schedule(self):
+        response = self.client.put(
+            reverse("me-onboarding"),
+            {
+                "age": 5,
+                "height": 50,
+                "current_weight": 10,
+                "target_weight": 500,
+                "exercise_frequency": 9,
+                "challenge_choice": 30,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        for field in (
+            "age",
+            "height",
+            "current_weight",
+            "target_weight",
+            "exercise_frequency",
+            "challenge_choice",
+        ):
+            self.assertIn(field, response.data)
+
+    def test_onboarding_accepts_valid_payload_and_computes_bmi(self):
+        response = self.client.put(
+            reverse("me-onboarding"),
+            {
+                "age": 24,
+                "height": 175.0,
+                "current_weight": 70.0,
+                "target_weight": 65.0,
+                "exercise_frequency": 4,
+                "challenge_choice": 60,
+                "unit_system": "metric",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["bmi"], 22.86)
+
+    @override_settings(CORS_ALLOWED_ORIGINS=["https://app.example.test"])
+    def test_security_headers_use_configured_cors_origins_for_csp(self):
+        response = self.client.get(reverse("health-check"))
+        csp = response.get("Content-Security-Policy", "")
+
+        self.assertIn("connect-src 'self' https://app.example.test;", csp)
+        self.assertNotIn("api.example.com", csp)
+
+    def test_sentry_test_error_route_is_disabled_when_debug_is_false(self):
+        response = self.client.get("/sentry-test-error/")
+
+        self.assertEqual(response.status_code, 404)

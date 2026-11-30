@@ -94,6 +94,13 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class FitnessProfileSerializer(serializers.ModelSerializer):
+    age = serializers.IntegerField(required=False, allow_null=True, min_value=10, max_value=100)
+    height = serializers.FloatField(required=False, allow_null=True, min_value=100, max_value=250)
+    current_weight = serializers.FloatField(required=False, allow_null=True, min_value=25, max_value=300)
+    target_weight = serializers.FloatField(required=False, allow_null=True, min_value=25, max_value=300)
+    exercise_frequency = serializers.IntegerField(required=False, min_value=2, max_value=6)
+    challenge_choice = serializers.ChoiceField(required=False, choices=[60, 90])
+
     class Meta:
         model = FitnessProfile
         fields = [
