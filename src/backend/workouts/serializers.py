@@ -107,6 +107,14 @@ class SavedWorkoutPlanSerializer(serializers.ModelSerializer):
         return schedule
 
 class PhysicalProgressSerializer(serializers.ModelSerializer):
+    weight = serializers.FloatField(min_value=25, max_value=880)
+    body_fat_percentage = serializers.FloatField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+        max_value=75,
+    )
+
     class Meta:
         model = PhysicalProgress
         fields = ['id', 'weight', 'body_fat_percentage', 'notes', 'date', 'created_at']
