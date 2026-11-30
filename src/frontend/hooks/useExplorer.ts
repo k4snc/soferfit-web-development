@@ -5,12 +5,18 @@ import type {
   Gender,
   Muscle,
   Orientation,
-  SplitSession,
   TrainingMode,
-  TrainingSplit,
 } from "../types";
 
+export type FocusPreset =
+  | "Custom"
+  | "Full Body"
+  | "Upper Body"
+  | "Core"
+  | "Lower Body";
+
 const UPPER_BODY_FOCUS: Muscle[] = [
+  "Neck",
   "Chest",
   "Upper Chest",
   "Shoulders",
@@ -26,6 +32,7 @@ const UPPER_BODY_FOCUS: Muscle[] = [
   "Mid Trapezius",
   "Lower Trapezius",
 ];
+
 const CORE_FOCUS: Muscle[] = [
   "Core",
   "Upper Abs",
@@ -33,73 +40,130 @@ const CORE_FOCUS: Muscle[] = [
   "Obliques",
   "Lower Back",
 ];
-const LOWER_BODY_FOCUS: Muscle[] = ["Quads", "Hamstring", "Calves", "Gluteal"];
-const SPLIT_SESSIONS: Record<Exclude<TrainingSplit, "Custom">, SplitSession[]> = {
-  "Push/Pull/Legs": ["Push", "Pull", "Legs"],
-  "Upper/Lower": ["Upper", "Lower"],
+
+const LOWER_BODY_FOCUS: Muscle[] = [
+  "Quads",
+  "Adductors",
+  "Hamstring",
+  "Tibialis",
+  "Calves",
+  "Gluteal",
+];
+
+const UPPER_BODY_PRESET_MUSCLES: Muscle[] = [
+  "Neck",
+  "Chest",
+  "Shoulders",
+  "Biceps",
+  "Triceps",
+  "Forearms",
+  "Upper Lats",
+  "Upper Trapezius",
+];
+
+const CORE_PRESET_MUSCLES: Muscle[] = [
+  "Core",
+  "Obliques",
+  "Lower Back",
+];
+
+const LOWER_BODY_PRESET_MUSCLES: Muscle[] = [
+  "Quads",
+  "Adductors",
+  "Hamstring",
+  "Gluteal",
+  "Tibialis",
+  "Calves",
+];
+
+export const TRAINING_TYPE_DETAILS: Record<
+  TrainingMode,
+  {
+    title: TrainingMode;
+    prescription: string;
+    intensity: string;
+    setsReps: string;
+    rest: string;
+    promptNote: string;
+  }
+> = {
+  "Fat Loss": {
+    title: "Fat Loss",
+    prescription: "3 × 15 · 30s rest",
+    intensity: "Moderate-to-high metabolic pace",
+    setsReps: "3 sets × 15 repetitions",
+    rest: "30 seconds rest between sets",
+    promptNote:
+      "Your routine will use higher repetitions with short rest breaks to keep your heart rate elevated.",
+  },
+  Cardio: {
+    title: "Cardio",
+    prescription: "40s work / 20s rest × 4 rounds",
+    intensity: "Sustained aerobic & interval effort",
+    setsReps: "4 rounds × 40 seconds active work",
+    rest: "20 seconds recovery between rounds",
+    promptNote:
+      "Your routine will follow timed work-and-rest intervals focused on stamina and conditioning.",
+  },
+  "Muscle Building": {
+    title: "Muscle Building",
+    prescription: "4 × 10 · 60s rest",
+    intensity: "Moderate-to-heavy controlled tension",
+    setsReps: "4 sets × 8–12 repetitions",
+    rest: "60 seconds rest between sets",
+    promptNote:
+      "Your routine will use moderate repetition volume with steady rest periods to support hypertrophy.",
+  },
+  "Strength Building": {
+    title: "Strength Building",
+    prescription: "4 × 5 · 120s rest",
+    intensity: "High-effort compound focus",
+    setsReps: "4 sets × 4–6 repetitions",
+    rest: "90–120 seconds rest between sets",
+    promptNote:
+      "Your routine will prescribe lower repetitions with longer rest intervals for maximal force output.",
+  },
 };
-const SPLIT_FOCUSES: Record<SplitSession, Muscle[]> = {
-  Push: ["Chest", "Front Deltoid", "Triceps"],
-  Pull: [
-    "Upper Lats",
-    "Mid Lats",
-    "Lower Lats",
-    "Upper Trapezius",
-    "Mid Trapezius",
-    "Lower Trapezius",
-    "Rear Deltoid",
-    "Biceps",
-    "Forearms",
-    "Lower Back",
-  ],
-  Legs: ["Quads", "Hamstring", "Gluteal", "Calves"],
-  Upper: [
-    "Chest",
-    "Front Deltoid",
-    "Rear Deltoid",
-    "Upper Lats",
-    "Mid Lats",
-    "Lower Lats",
-    "Upper Trapezius",
-    "Mid Trapezius",
-    "Lower Trapezius",
-    "Biceps",
-    "Triceps",
-    "Forearms",
-  ],
-  Lower: ["Quads", "Hamstring", "Gluteal", "Calves", "Lower Back"],
-};
+
+function capitalizeWords(value: string): string {
+  return value.replace(/\b([a-zA-Z])/g, (match) => match.toUpperCase());
+}
+
+function detectCategoryFromMuscles(muscles: Muscle[]): FocusPreset {
+  if (muscles.length === 0) return "Custom";
+  const allUpper = muscles.every((m) => UPPER_BODY_FOCUS.includes(m));
+  if (allUpper) return "Upper Body";
+  const allCore = muscles.every((m) => CORE_FOCUS.includes(m));
+  if (allCore) return "Core";
+  const allLower = muscles.every((m) => LOWER_BODY_FOCUS.includes(m));
+  if (allLower) return "Lower Body";
+  return "Custom";
+}
 
 export function useExplorer() {
   const [gender, setGender] = useState<Gender>("Man");
   const [orientation, setOrientation] = useState<Orientation>("Front");
   const [selected, setSelected] = useState<Muscle[]>([]);
-  const [fullBody, setFullBody] = useState(false);
-  const [trainingSplit, setTrainingSplit] = useState<TrainingSplit>("Custom");
-  const [splitSession, setSplitSession] = useState<SplitSession | null>(null);
-  const [mode, setMode] = useState<TrainingMode>("Fat Loss & Cardio");
+  const [focusPreset, setFocusPreset] = useState<FocusPreset>("Custom");
+  const [mode, setMode] = useState<TrainingMode>("Fat Loss");
   const [equipment, setEquipment] = useState<Equipment>("No Equipment / Bodyweight");
   const [routineState, setRoutineState] = useState<"idle" | "loading" | "results">("idle");
   const [loadingMessage, setLoadingMessage] = useState(0);
+  const [explorerName, setExplorerNameState] = useState("");
   const [explorerAge, setExplorerAge] = useState("");
   const [explorerHeight, setExplorerHeight] = useState("");
   const [explorerWeight, setExplorerWeight] = useState("");
 
-  const focusArea = fullBody
+  const fullBody = focusPreset === "Full Body";
+
+  const focusArea: FocusPreset | null = fullBody
     ? "Full Body"
     : selected.length > 0
-      ? selected.join(" + ")
+      ? focusPreset
       : null;
-  const shouldSuggestFullBody =
-    !fullBody &&
-    selected.some((muscle) => UPPER_BODY_FOCUS.includes(muscle)) &&
-    selected.some((muscle) => CORE_FOCUS.includes(muscle)) &&
-    selected.some((muscle) => LOWER_BODY_FOCUS.includes(muscle));
-  const prescription = mode === "Fat Loss & Cardio"
-    ? "3 x 15 · 30s rest"
-    : mode === "HIIT"
-      ? "40s work / 20s rest × 4 rounds"
-      : "4 x 8 · 90s rest";
+
+  const prescription = TRAINING_TYPE_DETAILS[mode].prescription;
+
   const list = useMemo(() => {
     if (fullBody) {
       return fullBodyExercises[equipment].map((exercise) => ({
@@ -109,13 +173,17 @@ export function useExplorer() {
         equipment,
       }));
     }
-    const suggestions = new Map<string, {
-      name: string;
-      tag: string;
-      level: TrainingMode;
-      reps: string;
-      equipment: Equipment;
-    }>();
+
+    const suggestions = new Map<
+      string,
+      {
+        name: string;
+        tag: string;
+        level: TrainingMode;
+        reps: string;
+        equipment: Equipment;
+      }
+    >();
 
     for (const muscle of selected) {
       for (const exercise of exercises[muscle].slice(0, 4)) {
@@ -123,7 +191,9 @@ export function useExplorer() {
         const existing = suggestions.get(name);
         if (existing) {
           const tags = existing.tag.split(" · ");
-          if (!tags.includes(muscle)) existing.tag = [...tags, muscle].join(" · ");
+          if (!tags.includes(muscle)) {
+            existing.tag = [...tags, muscle].join(" · ");
+          }
           continue;
         }
 
@@ -139,6 +209,7 @@ export function useExplorer() {
 
     return [...suggestions.values()];
   }, [selected, fullBody, mode, equipment, prescription]);
+
   const metricErrors = {
     age: explorerAge && (+explorerAge < 10 || +explorerAge > 100) ? "10–100" : "",
     height: explorerHeight && (+explorerHeight < 100 || +explorerHeight > 250) ? "100–250 cm" : "",
@@ -148,7 +219,10 @@ export function useExplorer() {
   useEffect(() => {
     if (routineState !== "loading") return;
     setLoadingMessage(0);
-    const messageTimer = window.setInterval(() => setLoadingMessage((current) => (current + 1) % 2), 1200);
+    const messageTimer = window.setInterval(
+      () => setLoadingMessage((current) => (current + 1) % 2),
+      1200,
+    );
     const resultTimer = window.setTimeout(() => setRoutineState("results"), 3500);
     return () => {
       window.clearInterval(messageTimer);
@@ -156,50 +230,64 @@ export function useExplorer() {
     };
   }, [routineState]);
 
+  const setExplorerName = (raw: string) => {
+    setExplorerNameState(capitalizeWords(raw));
+  };
+
   const selectMuscle = (muscle: Muscle) => {
-    setSelected((current) =>
-      current.includes(muscle)
-        ? current.filter((item) => item !== muscle)
-        : [...current, muscle],
-    );
-    setFullBody(false);
+    const nextSelected = selected.includes(muscle)
+      ? selected.filter((item) => item !== muscle)
+      : [...selected, muscle];
+    setSelected(nextSelected);
+    setFocusPreset(detectCategoryFromMuscles(nextSelected));
     setRoutineState("idle");
   };
+
   const removeMuscle = (muscle: Muscle) => {
-    setSelected((current) => current.filter((item) => item !== muscle));
+    const nextSelected = selected.filter((item) => item !== muscle);
+    setSelected(nextSelected);
+    setFocusPreset(detectCategoryFromMuscles(nextSelected));
     setRoutineState("idle");
   };
-  const selectFullBody = () => {
-    setFullBody((current) => !current);
+
+  const resetFocus = () => {
     setSelected([]);
-    setTrainingSplit("Custom");
-    setSplitSession(null);
+    setFocusPreset("Custom");
     setRoutineState("idle");
   };
-  const updateTrainingSplit = (nextSplit: TrainingSplit) => {
-    setTrainingSplit(nextSplit);
-    if (nextSplit === "Custom") {
-      setSplitSession(null);
+
+  const selectFocusPreset = (preset: FocusPreset) => {
+    if (preset === "Custom") {
+      setFocusPreset("Custom");
       setRoutineState("idle");
       return;
     }
 
-    const nextSession = SPLIT_SESSIONS[nextSplit][0];
-    setSplitSession(nextSession);
-    setSelected(SPLIT_FOCUSES[nextSession]);
-    setFullBody(false);
+    if (focusPreset === preset) {
+      setFocusPreset("Custom");
+      setSelected([]);
+      setRoutineState("idle");
+      return;
+    }
+
+    setFocusPreset(preset);
+    if (preset === "Full Body") {
+      setSelected([]);
+    } else if (preset === "Upper Body") {
+      setSelected(UPPER_BODY_PRESET_MUSCLES);
+    } else if (preset === "Core") {
+      setSelected(CORE_PRESET_MUSCLES);
+    } else if (preset === "Lower Body") {
+      setSelected(LOWER_BODY_PRESET_MUSCLES);
+    }
     setRoutineState("idle");
   };
-  const updateSplitSession = (nextSession: SplitSession) => {
-    setSplitSession(nextSession);
-    setSelected(SPLIT_FOCUSES[nextSession]);
-    setFullBody(false);
-    setRoutineState("idle");
-  };
+
   const updateMode = (nextMode: TrainingMode) => {
     setMode(nextMode);
     setRoutineState("idle");
   };
+
   const updateEquipment = (nextEquipment: Equipment) => {
     setEquipment(nextEquipment);
     setRoutineState("idle");
@@ -212,29 +300,27 @@ export function useExplorer() {
     setOrientation,
     selected,
     fullBody,
-    trainingSplit,
-    splitSession,
-    splitSessions: trainingSplit === "Custom" ? [] : SPLIT_SESSIONS[trainingSplit],
+    focusPreset,
     mode,
     equipment,
     routineState,
     setRoutineState,
     loadingMessage,
+    explorerName,
+    setExplorerName,
     explorerAge,
     setExplorerAge,
     explorerHeight,
     setExplorerHeight,
     explorerWeight,
     setExplorerWeight,
-    focusArea: focusArea as Muscle | "Full Body" | null,
-    shouldSuggestFullBody,
+    focusArea,
     list,
     metricErrors,
     selectMuscle,
     removeMuscle,
-    selectFullBody,
-    updateTrainingSplit,
-    updateSplitSession,
+    resetFocus,
+    selectFocusPreset,
     updateMode,
     updateEquipment,
   };

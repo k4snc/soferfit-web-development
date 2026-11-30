@@ -8,6 +8,10 @@ import { emailPattern, parseHeightCm, parseWeightKg } from "../lib/format";
 import { api } from "../services/api";
 import type { Activity, Experience, Goal, SignupAnswers, SignupEquipment, UnitSystem } from "../types";
 
+function capitalizeWords(value: string): string {
+  return value.replace(/\b([a-zA-Z])/g, (match) => match.toUpperCase());
+}
+
 export function SignupModal({
   open,
   initialAnswers,
@@ -219,7 +223,7 @@ export function SignupModal({
                   {avatarError && <small className="signup-field-error"><span>!</span>{avatarError}</small>}
                 </div>
                 <div className="signup-account-fields">
-                  <label className="signup-field">Username<input value={answers.name} onChange={(event) => setAnswer("name", event.target.value)} placeholder="Choose a username" /></label>
+                  <label className="signup-field">Username<input value={answers.name} onChange={(event) => setAnswer("name", capitalizeWords(event.target.value))} placeholder="Choose a username" /></label>
                   <label className="signup-field">Email Address<input type="email" value={answers.email} onChange={(event) => setAnswer("email", event.target.value)} placeholder="you@example.com" />{answers.email && !emailPattern.test(answers.email) && <small className="signup-field-error"><span>!</span>Enter a valid email address.</small>}</label>
                   <label className="signup-field">Password<span className="signup-password-field"><input type={showPassword ? "text" : "password"} value={answers.password} onChange={(event) => setAnswer("password", event.target.value)} placeholder="Create a strong password" /><button type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"}><Icon name={showPassword ? "eyeOff" : "eye"} /></button></span></label>
                   <div className="signup-password-status">
@@ -480,7 +484,6 @@ export function SignupModal({
           </div>
           <p className="signup-preview-quote">Small steps. Stronger days.</p>
         </aside>}
-
 
         {showLeavePrompt && <div className="signup-confirm-wrap"><div className="signup-confirm" role="alertdialog" aria-modal="true" aria-labelledby="leave-signup-title"><span className="signup-confirm-icon"><Icon name="back" /></span><h3 id="leave-signup-title">Leave sign up?</h3><p>Your answers will be lost.</p><div><Button variant="ghost" onClick={() => setShowLeavePrompt(false)}>Stay</Button><Button variant="dark" onClick={onClose}>Leave</Button></div></div></div>}
       </section>

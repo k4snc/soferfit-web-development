@@ -1,4 +1,5 @@
 export type Muscle =
+  | "Neck"
   | "Chest"
   | "Upper Chest"
   | "Shoulders"
@@ -18,7 +19,9 @@ export type Muscle =
   | "Mid Trapezius"
   | "Lower Trapezius"
   | "Quads"
+  | "Adductors"
   | "Hamstring"
+  | "Tibialis"
   | "Calves"
   | "Gluteal"
   | "Lower Back";
@@ -27,11 +30,11 @@ export type Gender = "Man" | "Woman";
 
 export type Orientation = "Front" | "Back";
 
-export type TrainingMode = "Fat Loss & Cardio" | "HIIT" | "Muscle & Strength";
-
-export type TrainingSplit = "Custom" | "Push/Pull/Legs" | "Upper/Lower";
-
-export type SplitSession = "Push" | "Pull" | "Legs" | "Upper" | "Lower";
+export type TrainingMode =
+  | "Fat Loss"
+  | "Cardio"
+  | "Muscle Building"
+  | "Strength Building";
 
 export type Equipment = "No Equipment / Bodyweight" | "Gym Equipment";
 
