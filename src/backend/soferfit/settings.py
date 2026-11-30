@@ -83,7 +83,7 @@ if os.getenv("SENTRY_DSN"):
         integrations=[DjangoIntegration()],
         traces_sample_rate=1.0,
         environment=ENVIRONMENT,
-        send_default_pii=True,
+        send_default_pii=False,
     )
 
 # Installed apps

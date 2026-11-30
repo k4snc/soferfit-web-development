@@ -21,6 +21,7 @@ Including another URLconf
 """
 URL configuration for soferfit project.
 """
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from . import test_error
@@ -29,5 +30,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('accounts.urls')),
     path('api/workouts/', include('workouts.urls')),
-    path('sentry-test-error/', test_error.sentry_test_error),
 ]
+
+if settings.DEBUG:
+    urlpatterns.append(path('sentry-test-error/', test_error.sentry_test_error))
